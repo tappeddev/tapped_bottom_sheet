@@ -1,7 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
-import 'package:non_uniform_border/non_uniform_border.dart';
 import 'package:tapped_bottom_sheet/gesture_listener.dart';
 import 'package:tapped_bottom_sheet/scrollable_bottom_sheet_data.dart';
 
@@ -178,12 +177,14 @@ class ScrollableBottomSheetState extends State<ScrollableBottomSheet>
               color: widget.backgroundColor,
             ),
             // Use a foreground decoration to make sure we don't allocate more height.
-            foregroundDecoration: ShapeDecoration(
-              shape: NonUniformBorder(
-                topWidth: 2,
-                color: widget.borderColor,
-                borderRadius: borderRadius,
+            foregroundDecoration: BoxDecoration(
+              border: Border(
+                top: BorderSide(width: 2, color: widget.borderColor),
+                left: BorderSide(color: widget.borderColor),
+                right: BorderSide(color: widget.borderColor),
+                bottom: BorderSide(color: widget.borderColor),
               ),
+              borderRadius: borderRadius,
             ),
             child: ClipRRect(
               borderRadius: borderRadius,

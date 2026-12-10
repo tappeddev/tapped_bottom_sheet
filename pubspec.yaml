@@ -9,8 +9,6 @@ dependencies:
   flutter:
     sdk: flutter
 
-  non_uniform_border: ^1.0.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
