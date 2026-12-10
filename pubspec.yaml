@@ -1,5 +1,5 @@
 name: tapped_bottom_sheet
-description: "A new Flutter module project."
+description: "A draggable, scrollable bottom sheet for Flutter."
 version: 1.0.1
 
 environment:
@@ -20,8 +20,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  module:
-    androidX: true
-    androidPackage: com.example.tapped_bottom_sheet
-    iosBundleIdentifier: com.example.tappedBottomSheet
