@@ -1,6 +1,6 @@
 name: tapped_bottom_sheet
 description: "A new Flutter module project."
-version: 1.0.0+1
+version: 1.0.1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
