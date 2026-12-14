@@ -76,6 +76,10 @@ class ScrollableBottomSheetState extends State<ScrollableBottomSheet>
   var _isScrollingBlocked = false;
   var _didStartScrolling = false;
 
+  /// Sheet position at the moment the pointer went down, used to restore the
+  /// position when the system cancels the pointer.
+  double? _dragStartValue;
+
   Drag? _drag;
 
   ScrollHoldController? _hold;
@@ -164,9 +168,10 @@ class ScrollableBottomSheetState extends State<ScrollableBottomSheet>
       },
       child: GestureListener(
         canDrag: widget.canDrag,
+        onVerticalDragStart: _onDragStart,
         onVerticalDragUpdate: (details) => _onDragUpdate(details),
         onVerticalDragEnd: (details) => _onDragEnd(details),
-        onVerticalDragCancel: () => _handleDragCancel(),
+        onVerticalDragCancel: _onDragCancel,
         child: MediaQuery.removePadding(
           context: context,
           removeTop: true,
@@ -217,6 +222,10 @@ class ScrollableBottomSheetState extends State<ScrollableBottomSheet>
   }
 
   // region drag updates
+
+  void _onDragStart() {
+    _dragStartValue ??= _animationController.value;
+  }
 
   void _onDragUpdate(DragUpdateDetails details) {
     final delta = details.delta;
@@ -285,6 +294,8 @@ class ScrollableBottomSheetState extends State<ScrollableBottomSheet>
   }
 
   void _onDragEnd(DragEndDetails details) {
+    _dragStartValue = null;
+
     if (!_didStartScrolling) return;
     if (_isScrollingBlocked) return;
 
@@ -416,6 +427,28 @@ class ScrollableBottomSheetState extends State<ScrollableBottomSheet>
 
     final size = sizeTween.transform(_animationController.value);
     widget.onSizeChanged!.call(_animationController.value, size);
+  }
+
+  // A pointer cancel happens e.g. when iOS takes over the touch for the
+  // home indicator swipe. The first pointer moves of that system gesture are
+  // still delivered to the app and already moved the sheet, so we have to
+  // undo them instead of leaving the sheet at the partially dragged position.
+  void _onDragCancel() {
+    _handleDragCancel();
+
+    final startValue = _dragStartValue;
+    final didMoveSheet = _didStartScrolling;
+    _dragStartValue = null;
+    _didStartScrolling = false;
+
+    if (!didMoveSheet || startValue == null) return;
+    if (_isScrollingBlocked) return;
+    if (_animationController.value == startValue) return;
+
+    animateTo(
+      pixels: sizeTween.transform(startValue),
+      duration: widget.animationDuration,
+    );
   }
 
   void _handleDragCancel() {
