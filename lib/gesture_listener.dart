@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 
 class GestureListener extends StatefulWidget {
+  final void Function()? onVerticalDragStart;
   final void Function(DragUpdateDetails) onVerticalDragUpdate;
   final void Function(DragEndDetails) onVerticalDragEnd;
   final void Function() onVerticalDragCancel;
@@ -13,6 +14,7 @@ class GestureListener extends StatefulWidget {
   const GestureListener({
     super.key,
     required this.canDrag,
+    this.onVerticalDragStart,
     required this.onVerticalDragUpdate,
     required this.onVerticalDragEnd,
     required this.onVerticalDragCancel,
@@ -33,6 +35,7 @@ class _GestureListenerState extends State<GestureListener> {
         if (!widget.canDrag) return;
 
         _velocityTracker.addPosition(event.timeStamp, event.position);
+        widget.onVerticalDragStart?.call();
       },
       onPointerMove: (event) {
         if (!widget.canDrag) return;
